@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff3d9">
+  <title>Postcat · Spot the Difference</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="postcard.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <canvas id="logo" width="158" height="148" aria-hidden="true"></canvas>
+        <div><h1>Post<span>cat</span></h1><p>Spot the Difference</p></div>
+      </div>
+      <div class="stats">
+        <div class="finds">
+          <strong aria-live="polite" aria-atomic="true"><b id="left">6</b> left</strong>
+          <div id="progress" aria-hidden="true"></div>
+        </div>
+        <div class="clock">
+          <canvas data-icon="clock"></canvas>
+          <div><strong id="time" role="timer"></strong><div class="track"><div id="sand"></div></div></div>
+        </div>
+        <div class="points" aria-label="Score"><canvas data-icon="star"></canvas><strong id="score">0</strong></div>
+      </div>
+      <div class="tools">
+        <button id="sound" aria-label="Sound" title="Sound (M)" aria-pressed="true"><canvas data-icon="sound"></canvas></button>
+        <button id="pause" aria-label="Pause and help" title="Pause and help (P)"><canvas data-icon="pause"></canvas></button>
+      </div>
+    </header>
+    <section class="spread" aria-label="Find the changes on either postcard">
+      <div class="paper"><canvas class="picture" width="1280" height="1200" tabindex="0" aria-label="Left postcard. Use arrows to aim and Space to mark."></canvas></div>
+      <div class="paper"><canvas class="picture" width="1280" height="1200" tabindex="0" aria-label="Right postcard. Use arrows to aim and Space to mark."></canvas></div>
+    </section>
+    <footer>
+      <div class="destination">
+        <div class="stamp"><span>Level</span><strong id="number">01</strong></div>
+        <div><h2 id="place">Sunbell Bay</h2><p id="difficulty"></p></div>
+      </div>
+      <div class="route" aria-label="Delivery route"></div>
+      <div class="tools">
+        <button id="zoom" title="Twin magnifiers (Z)" aria-label="Zoom" aria-pressed="false"><canvas data-icon="loupe"></canvas><span>Zoom</span><kbd>Z</kbd></button>
+        <button id="hint" title="Show a clue (H)"><canvas data-icon="bulb"></canvas>Hint <span id="hints">3</span><kbd>H</kbd></button>
+      </div>
+    </footer>
+  </main>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <dialog aria-labelledby="heading">
+    <canvas id="seal" width="228" height="176" aria-hidden="true"></canvas>
+    <p id="caption"></p>
+    <h2 id="heading"></h2>
+    <p id="summary"></p>
+    <section id="guide">
+      <p>Click a difference on either picture. Quick finds build a combo. A miss costs 5 seconds.</p>
+      <dl>
+        <dt>Move &amp; mark</dt><dd>Arrows + Space</dd>
+        <dt>Fine movement</dt><dd>Shift + Arrows</dd>
+        <dt>Zoom &amp; hint</dt><dd>Z &amp; H</dd>
+        <dt>Sound &amp; pause</dt><dd>M &amp; P</dd>
+        <dt>Restart level</dt><dd>R</dd>
+      </dl>
+    </section>
+    <div class="actions"><button id="primary" autofocus></button><button id="secondary"></button></div>
+  </dialog>
+  <script src="art/brush.js"></script>
+  <script src="art/postcat.js"></script>
+  <script src="art/harbor.js"></script>
+  <script src="art/glasshouse.js"></script>
+  <script src="art/express.js"></script>
+  <script src="art/rooftops.js"></script>
+  <script src="route.js"></script>
+  <script src="round.js"></script>
+  <script src="stamps.js"></script>
+  <script src="compare.js"></script>
+  <script src="play.js"></script>
+</body>
+</html>
