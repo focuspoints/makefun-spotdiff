@@ -1,4 +1,6 @@
 class Round {
+  static hintDuration = 4500;
+
   constructor(level, trip, carriedScore, now) {
     this.level = level;
     this.scene = route[level];
@@ -22,6 +24,10 @@ class Round {
     return this.targets.length - this.found.size;
   }
 
+  get comboTime() {
+    return this.combo ? Math.max(0, 1 - (this.elapsed - this.lastHit) / 6500) : 0;
+  }
+
   tick(now) {
     if (this.phase !== 'playing') return;
     const dt = now - this.lastTick;
@@ -41,7 +47,7 @@ class Round {
     const pending = this.targets.filter(t => !this.found.has(t));
     const target = pending[this.hints % pending.length];
     this.hints--;
-    this.clue = { target, until: this.elapsed + 4500 };
+    this.clue = { target, until: this.elapsed + Round.hintDuration };
     return this.clue;
   }
 
@@ -50,11 +56,11 @@ class Round {
     this.phase = 'playing';
   }
 
-  inspect(x, y, tolerance) {
+  inspect(x, y, tolerance, onStamp) {
     if (this.phase !== 'playing') return;
     const match = this.targets.find(t => Math.hypot(x - t.x, y - t.y) <= t.radius + tolerance);
     if (!match) {
-      if (this.elapsed - this.lastMiss < 450) return;
+      if (onStamp || this.elapsed - this.lastMiss < 450) return;
       this.lastMiss = this.elapsed;
       this.misses++;
       this.combo = 0;
@@ -63,7 +69,7 @@ class Round {
     }
     if (this.found.has(match)) return;
     this.found.add(match);
-    this.combo = this.elapsed - this.lastHit < 6500 ? Math.min(3, this.combo + 1) : 1;
+    this.combo = this.comboTime > 0 ? Math.min(3, this.combo + 1) : 1;
     this.lastHit = this.elapsed;
     const points = 100 * this.combo;
     this.score += points;
@@ -73,6 +79,6 @@ class Round {
       this.score += this.bonus;
       this.phase = 'won';
     }
-    return { ...match, points, combo: this.combo };
+    return { ...match, points };
   }
 }

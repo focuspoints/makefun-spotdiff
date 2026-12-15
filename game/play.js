@@ -38,6 +38,13 @@ function notify(text) {
 }
 
 function refreshClock() {
+  const combo = byId('combo');
+  if (!combo.hidden) {
+    if (round.comboTime === 0) combo.hidden = true;
+    else combo.style.setProperty('--remaining', round.comboTime.toFixed(2));
+  }
+  if (round.clue) byId('hint-time').value = round.clue.until - round.elapsed;
+
   const seconds = Math.ceil(round.remaining / 1000);
   const clock = `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
   if (byId('time').textContent === clock) return;
@@ -49,6 +56,8 @@ function refreshClock() {
 function refreshScore() {
   byId('left').textContent = round.left;
   byId('score').textContent = round.score;
+  byId('combo').textContent = `×${round.combo} Combo`;
+  byId('combo').hidden = round.combo < 2 || round.comboTime === 0;
   byId('hints').textContent = round.hints;
   byId('hint').classList.toggle('showing', Boolean(round.clue));
   byId('hint').disabled = round.hints === 0 || Boolean(round.clue);
@@ -129,7 +138,7 @@ function advance(now) {
   if (round.phase !== 'playing') return;
   const hadClue = Boolean(round.clue);
   round.tick(now);
-  if (hadClue || view.effects.length) view.draw();
+  if (view.effects.length || (hadClue && (!round.clue || !reducedMotion.matches))) view.draw();
   if (round.phase === 'lost') resolveRound();
   else if (hadClue && !round.clue) refreshScore();
   else refreshClock();
@@ -139,7 +148,7 @@ function mark() {
   advance(performance.now());
   const { x, y } = view.cursor;
   const tolerance = Math.min(13, 6 * 640 / pictures[0].clientWidth);
-  const effect = round.inspect(x, y, tolerance);
+  const effect = round.inspect(x, y, tolerance, view.onStamp(x, y));
   if (!effect) return;
   if (effect.miss) chime([230, 160]);
   else {
@@ -219,6 +228,10 @@ const directions = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], Ar
 document.addEventListener('keydown', event => {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   const key = event.key.toLowerCase();
+  if (event.repeat && ['escape', 'enter', ' '].includes(key)) {
+    event.preventDefault();
+    return;
+  }
   if (modal.open) {
     if (key === 'p' && round.phase === 'paused' && !event.repeat) resume();
     return;
@@ -241,13 +254,17 @@ document.addEventListener('keydown', event => {
     event.preventDefault();
     view.aiming = true;
     mark();
-  } else if (key === 'p' || key === 'escape') pause();
-  else if (key === 'r') restartPrompt();
+  } else if (key === 'p' || key === 'escape') {
+    // 阻止同一次 Esc 紧接着触发原生对话框的 cancel。
+    event.preventDefault();
+    pause();
+  } else if (key === 'r') restartPrompt();
   else if (key === 'h') clue();
   else if (key === 'z') toggleZoom();
   else if (key === 'm') toggleSound();
 });
 
+byId('hint-time').max = Round.hintDuration;
 drawEmblems();
 start(0, 0);
 function frame() {

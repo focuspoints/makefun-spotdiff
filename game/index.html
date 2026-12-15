@@ -24,7 +24,11 @@
           <canvas data-icon="clock"></canvas>
           <div><strong id="time" role="timer"></strong><div class="track"><div id="sand"></div></div></div>
         </div>
-        <div class="points" aria-label="Score"><canvas data-icon="star"></canvas><strong id="score">0</strong></div>
+        <div class="points" aria-label="Score">
+          <canvas data-icon="star"></canvas>
+          <strong id="score">0</strong>
+          <span id="combo" hidden></span>
+        </div>
       </div>
       <div class="tools">
         <button id="sound" aria-label="Sound" title="Sound (M)" aria-pressed="true"><canvas data-icon="sound"></canvas></button>
@@ -43,7 +47,10 @@
       <div class="route" aria-label="Delivery route"></div>
       <div class="tools">
         <button id="zoom" title="Twin magnifiers (Z)" aria-label="Zoom" aria-pressed="false"><canvas data-icon="loupe"></canvas><span>Zoom</span><kbd>Z</kbd></button>
-        <button id="hint" title="Show a clue (H)"><canvas data-icon="bulb"></canvas>Hint <span id="hints">3</span><kbd>H</kbd></button>
+        <button id="hint" title="Show a clue (H)">
+          <canvas data-icon="bulb"></canvas>Hint <span id="hints">3</span><kbd>H</kbd>
+          <progress id="hint-time" aria-label="Hint time remaining"></progress>
+        </button>
       </div>
     </footer>
   </main>
@@ -65,16 +72,16 @@
     </section>
     <div class="actions"><button id="primary" autofocus></button><button id="secondary"></button></div>
   </dialog>
+  <script src="round.js"></script>
   <script src="art/brush.js"></script>
+  <script src="compare.js"></script>
   <script src="art/postcat.js"></script>
   <script src="art/harbor.js"></script>
   <script src="art/glasshouse.js"></script>
   <script src="art/express.js"></script>
   <script src="art/rooftops.js"></script>
   <script src="route.js"></script>
-  <script src="round.js"></script>
   <script src="stamps.js"></script>
-  <script src="compare.js"></script>
   <script src="play.js"></script>
 </body>
 </html>

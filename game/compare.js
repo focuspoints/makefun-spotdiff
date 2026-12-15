@@ -1,3 +1,8 @@
+function findStamp({ x, y, radius }) {
+  const size = Math.max(31, radius + 9);
+  return { size, checkX: x + size * 0.75, checkY: y - size * 0.7 };
+}
+
 function printPostcard(scene, changes) {
   const card = document.createElement('canvas');
   card.width = 1280;
@@ -25,36 +30,61 @@ function printPostcard(scene, changes) {
 }
 
 function circleFind(p, target, progress) {
-  const { x, y, radius } = target;
-  const size = Math.max(29, radius + 7);
+  const { x, y } = target;
+  const { size, checkX, checkY } = findStamp(target);
   const { ctx } = p;
   ctx.beginPath();
   ctx.ellipse(x, y, size, size * 0.96, -0.3, -1.5, -1.5 + 6.46 * progress);
-  for (const [width, color] of [[11, '#411b3659'], [9, '#fffdf0'], [5.1, '#f93250']]) {
+  for (const [width, color] of [[14, '#401a3566'], [11, '#fffdf0'], [6.5, '#ef1845']]) {
     ctx.lineWidth = width;
     ctx.strokeStyle = color;
     ctx.stroke();
   }
   if (progress === 1) {
-    p.place(x + size * 0.74, y - size * 0.69, 1, 0, () => {
-      p.dot(0, 0, 12, '#098568', '#fffdf0', 2.8);
-      p.line('M-5 0 L-1 4 L6 -4', 'white', 3.2);
+    p.place(checkX, checkY, 1, 0, () => {
+      p.dot(0, 0, 14, '#007963', '#fffdf0', 3);
+      p.line('M-6 0 L-1 5 L7 -5', 'white', 4);
     });
   }
 }
 
-function revealClue(p, clue, time) {
+function hintSpotlight(clue, elapsed, targets) {
   const { x, y, radius } = clue.target;
-  const r = radius + 24 + Math.sin(time / 155) * 5 + Math.max(0, clue.until - time - 3550) / 17;
-  p.place(x, y, 1, time / 930, () => {
-    p.ctx.setLineDash([12, 9]);
-    p.dot(0, 0, r, '#fff7b118', '#3f2a28', 7);
-    p.dot(0, 0, r, null, '#ffe651', 4);
+  const age = Round.hintDuration - (clue.until - elapsed);
+  const r = Math.max(72, radius + 32);
+  const dx = r * 0.8;
+  const dy = r * 0.6;
+  // 灯泡停在空的一侧，避开边框和这一趟的其他差异。
+  const corners = [[x + dx, y - dy], [x - dx, y - dy], [x + dx, y + dy], [x - dx, y + dy]];
+  const [bulbX, bulbY] = corners.find(([bx, by]) =>
+    bx >= 25 && bx <= 615 && by >= 25 && by <= 575 &&
+    targets.every(t => Math.hypot(t.x - bx, t.y - by) > findStamp(t).size + 25)
+  ) || corners[0];
+  return { x, y, r, bulbX, bulbY, angle: reducedMotion.matches ? 0 : age / 1600 };
+}
+
+function revealClue(p, { x, y, r, angle, bulbX, bulbY }) {
+  const { ctx } = p;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, 640, 600);
+  ctx.moveTo(x + r, y);
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = '#12234219';
+  ctx.fill('evenodd');
+  ctx.restore();
+  p.place(x, y, 1, angle, () => {
+    ctx.setLineDash([16, 13]);
+    p.dot(0, 0, r, null, ink, 11);
+    p.dot(0, 0, r, null, '#ffe139', 6);
   });
+  p.dot(bulbX, bulbY, 22, '#ffdc42', ink, 3);
+  ctx.drawImage(document.querySelector('#hint canvas'), bulbX - 17, bulbY - 17, 34, 34);
 }
 
 function feedback(p, effect, dt) {
-  const { x, y, miss, points, combo } = effect;
+  const { x, y, miss, points } = effect;
+  const radius = miss ? 16 : findStamp(effect).size;
   p.ctx.save();
   p.ctx.globalAlpha = Math.min(1, (900 - dt) / 300);
   if (miss) {
@@ -63,18 +93,21 @@ function feedback(p, effect, dt) {
       p.line('M-6 -6 L6 6 M-6 6 L6 -6', ivory, 4);
     });
   } else {
-    for (let n = 0; n < 7; n++) {
-      const a = n * 2 * Math.PI / 7;
-      const d = 32 + dt * 0.065;
-      p.star(x + d * Math.cos(a), y + d * Math.sin(a), (900 - dt) / 100, gold, ink, a + dt / 150);
+    for (let n = 0; n < 8; n++) {
+      const a = (n + 0.5) * Math.PI / 4;
+      const d = radius + 12 + dt * 0.058;
+      const size = (n % 2 ? 10 : 15) * (1 - dt / 900);
+      p.star(x + d * Math.cos(a), y + d * Math.sin(a), size, '#ffdc42', ink, a + dt / 170);
     }
   }
-  const cx = Math.max(58, Math.min(582, x));
-  const cy = y < 94 ? y + 67 : y - 45 - dt / 28;
-  const text = miss ? '−5s' : `+${points}${combo > 1 ? ` ×${combo}` : ''}`;
-  p.ctx.font = '1000 25px system-ui';
+  const cx = Math.max(49, Math.min(591, x));
+  const offset = radius + 35 + dt / 36;
+  const cy = y < radius + 80 ? y + offset : y - offset;
+  const text = miss ? '−5s' : `+${points}`;
+  p.ctx.font = '1000 30px system-ui';
   p.ctx.textAlign = 'center';
-  p.ctx.lineWidth = 6;
+  p.ctx.textBaseline = 'middle';
+  p.ctx.lineWidth = 7;
   p.ctx.strokeStyle = ink;
   p.ctx.strokeText(text, cx, cy);
   p.ctx.fillStyle = miss ? '#ff8b79' : '#ffe460';
@@ -82,16 +115,15 @@ function feedback(p, effect, dt) {
   p.ctx.restore();
 }
 
-function inspectionLens(p, card, cursor, zoom) {
+function inspectionLens(p, cursor, zoom) {
   const { x, y } = cursor;
   if (zoom) {
     p.ctx.save();
     p.ctx.beginPath();
     p.ctx.arc(x, y, 81, 0, Math.PI * 2);
     p.ctx.clip();
-    p.ctx.fillStyle = ivory;
-    p.ctx.fillRect(x - 82, y - 82, 164, 164);
-    p.ctx.drawImage(card, x * 2 - 81, y * 2 - 81, 162, 162, x - 81, y - 81, 162, 162);
+    // 从刚画好的画面取样，让圈选和提示跟着图案一起放大。
+    p.ctx.drawImage(p.ctx.canvas, x * 2 - 81, y * 2 - 81, 162, 162, x - 81, y - 81, 162, 162);
     p.ctx.restore();
     p.dot(x, y, 81, null, ink, 8);
     p.dot(x, y, 81, null, ivory, 4);
@@ -121,18 +153,32 @@ class Comparison {
     this.draw();
   }
 
+  onStamp(x, y) {
+    if (this.spotlight) {
+      const { bulbX, bulbY } = this.spotlight;
+      if (Math.hypot(x - bulbX, y - bulbY) <= 24) return true;
+    }
+    for (const target of this.round.found) {
+      const { size, checkX, checkY } = findStamp(target);
+      if (Math.hypot(x - target.x, y - target.y) <= size + 7 ||
+          Math.hypot(x - checkX, y - checkY) <= 16) return true;
+    }
+    return false;
+  }
+
   draw() {
     const { found, clue, elapsed } = this.round;
+    this.spotlight = clue && hintSpotlight(clue, elapsed, this.round.targets);
     this.effects = this.effects.filter(effect => elapsed - effect.start < 900);
     for (const { base, brush } of this.cards) {
       brush.ctx.drawImage(base, 0, 0, 640, 600);
+      if (this.spotlight) revealClue(brush, this.spotlight);
       for (const target of found) {
         const fresh = this.effects.find(effect => effect.id === target.id);
         const progress = fresh ? Math.min(1, (elapsed - fresh.start) / 235) : 1;
         circleFind(brush, target, progress);
       }
-      if (this.aiming || this.zoom) inspectionLens(brush, base, this.cursor, this.zoom);
-      if (clue) revealClue(brush, clue, elapsed);
+      if (this.aiming || this.zoom) inspectionLens(brush, this.cursor, this.zoom);
       for (const effect of this.effects) feedback(brush, effect, elapsed - effect.start);
     }
   }

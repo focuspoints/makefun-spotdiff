@@ -41,7 +41,7 @@ function drawRooftops(p, changed) {
     path('M-71 -43 Q-95 -1 -64 41 L-40 45 Q-66 3 -46 -50Z M36 -35 Q57 -4 42 32 L58 26 Q71 1 54 -30Z', '#f24e43', '#ad3f36', 2.5);
     path('M-108 2 Q-77 -19 104 -2 Q-81 -9 -101 15Z', '#ffdc74');
     line('M-65 -29 Q-38 -45 11 -33', '#ffe887', 4);
-    letter(p, -5, -4, 0.72, 0, !changed('airmail'));
+    letter(p, -5, -4, 0.72, changed('airmail') ? 0.38 : -0.11);
     dot(100, 1, 8, gold, ink);
   });
   // 暮色中的烟囱和远处屋顶。

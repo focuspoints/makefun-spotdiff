@@ -56,7 +56,7 @@ const route = [
       firefly: [552, 449, 17],
       scope: [564, 219, 23],
       violet: [566, 531, 22],
-      airmail: [446, 94, 14],
+      airmail: [447, 92, 31],
       badge: [181, 228, 15],
       comet: [230, 125, 17],
       port: [452, 159, 13],
